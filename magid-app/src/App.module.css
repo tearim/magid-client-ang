@@ -1,0 +1,77 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  container: mg / inline-size;   /* the UI kit's component queries (header, modal) measure the shell */
+  background: var(--mg-page);    /* the theme's page; a story's own CSS draws over it */
+  color: var(--mg-text);
+  font-family: 'Georgia', serif;
+}
+
+:global(.magid-embedded) .shell {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Shown by the story-only chrome while there is nothing to render yet. */
+.storyStatus {
+  padding: 1rem;
+  opacity: 0.7;
+}
+
+/* The header is the UI kit's .mg-header (src/ui/magid-ui.css); only what the kit doesn't cover stays here, on tokens. */
+.statusMsg {
+  font-size: var(--mg-fs-xs);
+  color: var(--mg-text-muted);
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.spinner {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--mg-line);
+  border-top-color: var(--mg-action);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation-duration: 2.5s; }
+}
+
+.endSessionConfirm {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--mg-space-2);
+  font-size: var(--mg-fs-sm);
+  color: var(--mg-danger);
+}
+
+.blockedBanner {
+  padding: var(--mg-space-2) var(--mg-space-4);
+  background: var(--mg-surface);
+  border-bottom: 1px solid var(--mg-crimson);
+  color: var(--mg-danger);
+  font-family: var(--mg-font-sans);
+  font-size: var(--mg-fs-sm);
+}
+
+/* Reading mode: the corner under the floating menu toggle stays free at the story's start (magid-ui-kit.md §13.3). */
+.mainReading {
+  padding-top: calc(60px + env(safe-area-inset-top));
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}

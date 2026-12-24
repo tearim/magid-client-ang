@@ -1,0 +1,6 @@
+/* Page-level rules of the full app only (main.tsx); an embedded Magid never touches its host page's <body>. */
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--mg-page);
+}

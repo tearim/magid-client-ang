@@ -1,0 +1,133 @@
+/* Everything here applies inside a Magid root only (mountMagid's .magid-app-root), so it never styles an embedding
+   page; the full app's page-level rules are in app-page.css. */
+.magid-app-root, .magid-app-root *, .magid-app-root *::before, .magid-app-root *::after {
+  box-sizing: border-box;
+}
+
+.magid-app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  font-family: 'Georgia', serif;
+  background: var(--mg-page);      /* the theme's page (magid-ui.css); a story's own CSS overrides it */
+  color: var(--mg-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Embedded: the page decides the size; the story scrolls inside, overlays (fades, toasts) stay inside. */
+.magid-app-root.magid-embedded {
+  position: relative;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.magid-app-root.magid-embedded:focus {
+  outline: none;
+}
+
+.magid-embedded .magid-outer-background {
+  min-height: 100%;
+}
+
+/* Default Magid class names — servers may override these */
+.magid-response-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+}
+
+.magid-outer-background {
+  min-height: 100vh;
+  background: var(--mg-page);
+}
+
+.magid-menu-textarea {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.magid-menu-description {
+  line-height: 1.6;
+}
+
+.magid-menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.magid-default-narration {
+  margin: 0.5rem 0;
+  line-height: 1.7;
+}
+
+.magid-image {
+  max-width: 100%;
+  height: auto;
+}
+
+.magid-default-image {
+  margin: 0.5rem 0;
+}
+
+.magid-narration-image {
+  display: block;
+}
+
+/* The default story button, at zero specificity (:where): any rule of a story's own CSS wins, at rest and on
+   hover, so a story that shapes or colours its buttons isn't reshaped by these defaults on hover. */
+:where(.magid-common-button) {
+  padding: 0.5rem 1.25rem;
+  /* the theme's default story button (magid-ui-kit.md §5.3 fills, a slate edge); a story's CSS overrides it */
+  background: var(--mg-btn-r1);
+  border: var(--mg-border-w) solid var(--mg-slate);
+  color: var(--mg-text);
+  border-radius: var(--mg-r-control);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.95rem;
+  transition: background var(--mg-dur-quick) var(--mg-ease), border-color var(--mg-dur-quick) var(--mg-ease),
+              border-radius var(--mg-dur-quick) var(--mg-ease);
+}
+
+/* the kit's hover corner (magid-ui.css): the top-left grows, the accent blushes there; a story's CSS overrides it */
+:where(.magid-common-button:hover:not(:disabled)) {
+  background:
+    radial-gradient(circle at -.5em -.5em, color-mix(in srgb, var(--mg-corner) 10%, transparent), transparent 2.6em) no-repeat,
+    var(--mg-btn-h1);
+  border-color: var(--mg-action);
+  color: var(--mg-text-strong);
+  border-radius: var(--mg-r-control-hover);
+}
+
+.magid-common-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* While a command runs, the last scene stays (client-core 0.9.3) and its buttons are disabled: they dim only when the
+   answer takes a while, so that a quick answer doesn't flash them. */
+.magid-pending .magid-common-button:disabled {
+  cursor: progress;
+  animation: magid-pending-dim 0.2s ease 0.4s both;
+}
+
+@keyframes magid-pending-dim {
+  from { opacity: 1; }
+  to { opacity: 0.5; }
+}
+
+.magid-input-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.magid-input-element {
+  font-family: inherit;
+  font-size: 0.95rem;
+}

@@ -1,0 +1,115 @@
+/* The start screen (magid-ui-kit.md §7.4 "Start screen"): the mem-cat (or the server's icon), a serif title, the
+   two keys as real buttons, the warning as a card. Colours from the theme's tokens only. */
+.root {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--mg-space-6) var(--mg-gutter);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mg-space-5);
+  max-width: var(--mg-modal-max);
+  width: 100%;
+  text-align: center;
+}
+
+.logo {
+  width: 240px;
+  max-width: 56%;
+}
+
+.serverIcon {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--mg-font-serif);
+  font-size: var(--mg-fs-display);
+  line-height: 1.1;
+  font-weight: 600;
+  color: var(--mg-text-strong);
+}
+
+.body {
+  margin: 0;
+  font-family: var(--mg-font-sans);
+  font-size: var(--mg-fs-md);
+  line-height: 2.2;
+  color: var(--mg-text-muted);
+}
+
+.warning {
+  align-items: flex-start;
+  margin: 0;
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* the client lobby: servers connected to before, each in its own quiet hue; a card's Connect shows on hover or
+   keyboard focus (always where there is no hover). Their stories are listed in the server lobby. */
+.servers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--mg-space-3);
+}
+
+.server {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mg-space-2);
+  padding: var(--mg-space-3) var(--mg-space-4);
+  text-align: left;
+}
+.server:hover, .server:focus-within { border-color: var(--c); }
+
+.serverName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--mg-space-2);
+  font-family: var(--mg-font-serif);
+  font-size: var(--mg-fs-lg);
+  line-height: 1.2;
+  color: var(--mg-text-strong);
+  overflow-wrap: anywhere;
+}
+
+/* the host: quiet at rest, a little larger and clearer on hover */
+.serverHost {
+  font-family: var(--mg-font-mono);
+  font-size: var(--mg-fs-xs);
+  color: var(--mg-text-muted);
+  transition: font-size var(--mg-dur-quick) var(--mg-ease), color var(--mg-dur-quick) var(--mg-ease);
+}
+.server:is(:hover, :focus-within) .serverHost { font-size: .8125rem; color: var(--t); }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mg-space-2);
+  opacity: 0;          /* not visibility: the buttons stay reachable by Tab, and focusing one shows them */
+  transition: opacity var(--mg-dur-quick) var(--mg-ease);
+}
+.server:is(:hover, :focus-within) .actions { opacity: 1; }
+@media (hover: none) {
+  .actions { opacity: 1; }
+}
+
+/* short or landscape screens: no vertical centring (§7.6) */
+@media (max-height: 520px) {
+  .root { align-items: flex-start; padding-top: var(--mg-space-5); }
+  .logo { max-width: 140px; }
+}

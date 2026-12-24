@@ -1,0 +1,108 @@
+/* The server lobby: who the server is (a card in the server's hue, as in the client lobby), then the stories to
+   begin there, as cards whose ▶ Begin shows on hover or keyboard focus (always where there is no hover). Colours
+   from the theme's tokens only. */
+.root {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mg-space-5);
+  padding: var(--mg-space-6) var(--mg-gutter);
+  font-family: var(--mg-font-sans);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--mg-space-3);
+  width: 100%;
+  max-width: var(--mg-modal-max);
+  padding: var(--mg-space-5);
+  text-align: center;
+}
+
+.logo { width: 96px; max-width: 30%; }
+.icon { width: 72px; height: 72px; object-fit: contain; }
+
+.nameRow { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: var(--mg-space-2); }
+.name {
+  margin: 0;
+  font-family: var(--mg-font-serif);
+  font-size: var(--mg-fs-xl);
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--mg-text-strong);
+}
+.description { margin: 0; color: var(--mg-text-muted); line-height: 1.6; }
+
+.section { width: 100%; max-width: var(--mg-modal-max); display: flex; flex-direction: column; gap: var(--mg-space-2); }
+.sectionTitle {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--mg-space-2);
+  font-size: .6875rem;
+  font-weight: 600;
+  letter-spacing: var(--mg-label-tracking);
+  text-transform: uppercase;
+  color: var(--mg-text-muted);
+}
+.storyCount {
+  font-family: var(--mg-font-serif);
+  font-size: var(--mg-fs-md);
+  letter-spacing: 0;
+  color: var(--mg-crimson);
+}
+
+.stories {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--mg-space-2);
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mg-space-2);
+  padding: var(--mg-space-2) var(--mg-space-3);
+  text-align: left;
+}
+.story:hover, .story:focus-within { border-color: var(--mg-action); }
+
+.storyName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--mg-font-serif);
+  font-size: var(--mg-fs-md);
+  line-height: 1.2;
+  color: var(--mg-text-strong);
+  overflow-wrap: anywhere;
+}
+
+/* the file: quiet at rest, a little larger and clearer on hover */
+.storyFile {
+  font-family: var(--mg-font-mono);
+  font-size: var(--mg-fs-xs);
+  color: var(--mg-text-muted);
+  transition: font-size var(--mg-dur-quick) var(--mg-ease), color var(--mg-dur-quick) var(--mg-ease);
+}
+.story:is(:hover, :focus-within) .storyFile { font-size: .8125rem; color: var(--mg-text); }
+
+.actions {
+  display: flex;
+  gap: var(--mg-space-2);
+  opacity: 0;          /* not visibility: the button stays reachable by Tab, and focusing it shows it */
+  transition: opacity var(--mg-dur-quick) var(--mg-ease);
+}
+.story:is(:hover, :focus-within) .actions { opacity: 1; }
+@media (hover: none) {
+  .actions { opacity: 1; }
+}
+
+.noStories { margin: 0; color: var(--mg-text-muted); }

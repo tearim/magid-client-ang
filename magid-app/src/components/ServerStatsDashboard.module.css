@@ -1,0 +1,473 @@
+/* Server Stats on the UI kit's tokens (magid-ui-kit.md §11.3): every colour is a theme token; the layout is unchanged. */
+/* ── Colour tokens ─────────────────────────────────────────────────────── */
+.overlay { --ok:   var(--mg-status-online); --warn: var(--mg-status-offline); --high: var(--mg-status-offline); --crit: var(--mg-status-error); }
+
+/* ── Full-screen overlay ────────────────────────────────────────────────── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--mg-page);
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: inherit;
+  color: var(--mg-text-strong);
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+  height: 52px;
+  background: var(--mg-surface);
+  border-bottom: 1px solid var(--mg-line);
+  flex-shrink: 0;
+}
+
+.titleIcon {
+  font-size: 1.1rem;
+  color: var(--mg-action);
+}
+
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--mg-text-strong);
+  margin: 0;
+  flex: 1;
+  letter-spacing: 0.03em;
+}
+
+/* Animated pulse dot while fetching */
+.pulse {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mg-action);
+  animation: pulseFade 0.9s ease-in-out infinite alternate;
+}
+@keyframes pulseFade {
+  from { opacity: 1; transform: scale(1); }
+  to   { opacity: 0.3; transform: scale(0.7); }
+}
+
+/* Poll interval pills */
+.pollGroup {
+  display: flex;
+  gap: 3px;
+}
+
+.pollBtn {
+  padding: 0.2rem 0.55rem;
+  font-size: 0.75rem;
+  border-radius: var(--mg-r-pill);
+  border: 1px solid var(--mg-line);
+  background: transparent;
+  color: var(--mg-text-muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.pollBtn:hover { background: var(--mg-surface-head); color: var(--mg-text); }
+.pollBtnActive {
+  background: var(--mg-action-fill);
+  color: var(--mg-action);
+  border-color: var(--mg-action);
+}
+
+.refreshBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mg-r-control);
+  border: 1px solid var(--mg-line);
+  background: transparent;
+  color: var(--mg-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.refreshBtn:hover:not(:disabled) { background: var(--mg-surface-head); color: var(--mg-text); }
+.refreshBtn:disabled { opacity: 0.35; cursor: default; }
+
+.closeBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: var(--mg-r-control);
+  border: 1px solid var(--mg-line);
+  background: transparent;
+  color: var(--mg-text-muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.closeBtn:hover { background: var(--mg-danger-r1); color: var(--mg-danger); border-color: var(--mg-crimson); }
+
+/* ── Scrollable content ─────────────────────────────────────────────────── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Error banner ───────────────────────────────────────────────────────── */
+.errorBanner {
+  background: var(--mg-danger-r2);
+  border: 1px solid var(--mg-crimson);
+  color: var(--mg-danger);
+  border-radius: var(--mg-r-card);
+  padding: 0.65rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* ── Stat cards ─────────────────────────────────────────────────────────── */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: var(--mg-surface);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-r-card);
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cardLabel {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mg-text-muted);
+  font-weight: 600;
+}
+
+.cardValue {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--mg-text-strong);
+}
+
+.cardOf {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--mg-text-muted);
+}
+
+.cardSub {
+  font-size: 0.75rem;
+  color: var(--mg-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Capacity bar */
+.capBar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--mg-surface-head);
+  margin: 0.35rem 0 0.1rem;
+  overflow: hidden;
+}
+
+.capFill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.4s ease;
+}
+
+/* Colour utility classes */
+.ok   { color: var(--ok);   background-color: var(--ok);   }
+.warn { color: var(--warn); background-color: var(--warn); }
+.high { color: var(--high); background-color: var(--high); }
+.crit { color: var(--crit); background-color: var(--crit); }
+
+/* For text nodes we override background */
+.cardValue.ok   { color: var(--ok);   background: none; }
+.cardValue.warn { color: var(--warn); background: none; }
+.cardValue.high { color: var(--high); background: none; }
+.cardValue.crit { color: var(--crit); background: none; }
+
+/* capFill uses background-color only */
+.capFill.ok   { color: unset; }
+.capFill.warn { color: unset; }
+.capFill.high { color: unset; }
+.capFill.crit { color: unset; }
+
+/* ── Sections ───────────────────────────────────────────────────────────── */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sectionTitle {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--mg-text-muted);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sectionCount {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: var(--mg-r-pill);
+  background: var(--mg-action-fill);
+  color: var(--mg-action);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.empty {
+  color: var(--mg-text-muted);
+  font-size: 0.875rem;
+  padding: 1rem 0;
+}
+
+/* ── Key-value grid (extra header fields) ──────────────────────────────── */
+.kvGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.4rem;
+}
+
+.kvRow {
+  display: flex;
+  gap: 0.75rem;
+  background: var(--mg-surface);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-r-control);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8rem;
+  overflow: hidden;
+}
+
+.kvKey {
+  color: var(--mg-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.kvVal {
+  color: var(--mg-text);
+  word-break: break-all;
+}
+
+/* ── Sessions table ─────────────────────────────────────────────────────── */
+.tableWrap {
+  container-type: inline-size;   /* the table turns into cards when it is narrow (below) */
+  overflow-x: auto;
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-r-card);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.table thead tr {
+  background: var(--mg-surface);
+  border-bottom: 1px solid var(--mg-line);
+}
+
+.table th {
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mg-text-muted);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid var(--mg-line);
+  transition: background 0.1s;
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: var(--mg-surface);
+}
+
+.table td {
+  padding: 0.6rem 0.9rem;
+  color: var(--mg-text);
+  vertical-align: middle;
+}
+
+.hashChip {
+  font-family: var(--mg-font-mono);
+  font-size: 0.75rem;
+  color: var(--mg-action);
+  background: var(--mg-surface-head);
+  border: 1px solid var(--mg-line);
+  border-radius: var(--mg-r-control);
+  padding: 0.1rem 0.4rem;
+  letter-spacing: 0.05em;
+}
+
+.filepath {
+  color: var(--mg-action);
+  cursor: default;
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: var(--mg-r-pill);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.badgeAdmin {
+  background: var(--mg-surface-head);
+  color: var(--mg-cat-plum-text);
+  border: 1px solid var(--mg-cat-plum);
+}
+
+.badgeUser {
+  background: var(--mg-surface-head);
+  color: var(--mg-action);
+  border: 1px solid var(--mg-line);
+}
+
+.badgeShort {
+  background: var(--mg-surface-head);
+  color: var(--mg-warning);
+  border: 1px solid var(--mg-status-offline);
+}
+
+.muted {
+  color: var(--mg-text-muted);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--mg-text-muted);
+}
+
+/* ── Session row — current user ─────────────────────────────────────────── */
+.myRow {
+  background: var(--mg-surface);
+}
+
+.meBadge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--mg-r-pill);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--mg-action-fill);
+  color: var(--mg-action);
+  border: 1px solid var(--mg-action);
+  vertical-align: middle;
+}
+
+/* ── End-session controls ────────────────────────────────────────────────── */
+.actionCell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.endSessionBtn {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  border-radius: var(--mg-r-control);
+  border: 1px solid var(--mg-crimson);
+  background: transparent;
+  color: var(--mg-danger);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.endSessionBtn:hover {
+  background: var(--mg-danger-r2);
+  color: var(--mg-danger);
+  border-color: var(--mg-crimson);
+}
+
+.confirmInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--mg-danger);
+}
+
+.confirmYes {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  border-radius: var(--mg-r-control);
+  border: 1px solid var(--mg-crimson);
+  background: var(--mg-danger-r1);
+  color: var(--mg-danger);
+  cursor: pointer;
+}
+.confirmYes:hover:not(:disabled) { background: var(--mg-danger-h1); }
+.confirmYes:disabled { opacity: 0.5; cursor: default; }
+
+.confirmNo {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  border-radius: var(--mg-r-control);
+  border: 1px solid var(--mg-line);
+  background: transparent;
+  color: var(--mg-text-muted);
+  cursor: pointer;
+}
+.confirmNo:hover:not(:disabled) { background: var(--mg-surface-head); }
+.confirmNo:disabled { opacity: 0.5; cursor: default; }
+
+/* ── Footer ─────────────────────────────────────────────────────────────── */
+.footer {
+  font-size: 0.72rem;
+  color: var(--mg-text-muted);
+  text-align: right;
+  padding-bottom: 0.5rem;
+}
+
+/* the kit's type and mark (magid-ui-kit.md §2.1, §11.3) */
+.overlay { font-family: var(--mg-font-sans); }
+.title, .cardValue { font-family: var(--mg-font-serif); }
+.titleIcon { width: 28px; height: auto; flex: none; }
+
+/* narrow: each session a card, each cell with its column name (magid-ui-kit.md §7.4); the roles keep the semantics */
+@container (max-width: 599px) {
+  .table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .table, .table tbody, .table tr, .table td { display: block; width: 100%; }
+  .table tbody tr { border-top: 1px solid var(--mg-line); padding: var(--mg-space-2) 0; }
+  .table td { border: 0; display: flex; justify-content: space-between; align-items: center; gap: var(--mg-space-3);
+              padding: 3px var(--mg-space-3); text-align: right; }
+  .table td[data-label]::before { content: attr(data-label); color: var(--mg-text-muted); text-align: left;
+                                  font-size: .65rem; letter-spacing: .07em; text-transform: uppercase; }
+}
