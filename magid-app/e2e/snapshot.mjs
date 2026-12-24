@@ -1,7 +1,7 @@
 // The story on screen as plain data, for comparing two clients (rct and this one): tags, classes, attributes and text
 // of everything under `main`, in order. Left out, because they are each client's own and not the story's: comments,
 // Angular's selector attributes (magid…="") and ng-version, React/Vite CSS-module classes (_name_hash), generated ids
-// and the `for` that names them, the session's file-request-token, whitespace-only text, and the split of a text into adjacent text nodes.
+// and the `for` that names them, the session's file-request-token, the order of style declarations, whitespace-only text, and the split of a text into adjacent text nodes.
 export async function snapshot(page, selector = 'main') {
   return page.evaluate((sel) => {
     const root = document.querySelector(sel) ?? document.querySelector('.magid-app-root')?.shadowRoot?.querySelector(sel);
@@ -24,6 +24,8 @@ export async function snapshot(page, selector = 'main') {
             if (classes.length) attrs.class = classes.join(' ');
             continue;
           }
+          // the order of style declarations means nothing
+          if (a.name === 'style') { attrs.style = a.value.split(';').map((d) => d.trim()).filter(Boolean).sort().join('; '); continue; }
           // each session has its own token
           attrs[a.name] = a.value.replace(/file-request-token=[0-9a-f-]+/g, 'file-request-token=…');
         }

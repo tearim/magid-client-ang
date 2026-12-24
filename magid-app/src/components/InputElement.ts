@@ -31,7 +31,7 @@ export const INPUT_TYPES = ['text', 'number', 'text-area', 'checkbox'];
       }
       @case ('text-area') {
         <!-- type="text-area": several lines; Enter starts a new line, it doesn't send -->
-        <textarea [id]="id" [attr.name]="fieldName()" [value]="value()" [attr.class]="className()"
+        <textarea [id]="id" [attr.name]="fieldName()" [value]="value()" [defaultValue]="value()" [attr.class]="className()"
                   [magidStyle]="style()" (input)="handleChange($any($event.target).value)"></textarea>
       }
       @case ('checkbox') {

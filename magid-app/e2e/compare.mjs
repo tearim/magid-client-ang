@@ -1,5 +1,5 @@
 // Plays the same story in two clients side by side and prints what differs on screen after each step.
-//   node e2e/compare.mjs <story> [choice …]   (a choice is a button's text, or #n: rct's n-th story button)   (RCT=http://localhost:5175 ANG=http://localhost:5174 SERVER=…)
+//   node e2e/compare.mjs <story> [choice …]   (a choice is a button's text, a|b for the first of them on screen, or #n: rct's n-th story button)   (RCT=http://localhost:5175 ANG=http://localhost:5174 SERVER=…)
 // Each step: wait until the screen has settled (SETTLE ms without a change, at most MAX ms), with SKIP=1 after Esc.
 import { chromium } from '@playwright/test';
 import { snapshot, diff } from './snapshot.mjs';
@@ -41,6 +41,12 @@ for (let step = 0; step <= choices.length; step++) {
     if (/^#\d+$/.test(choice)) {
       const texts = await pages.rct.locator('.magid-common-button').allTextContents();
       choice = texts[Number(choice.slice(1)) - 1]?.trim() ?? choice;
+      choices[step - 1] = choice;
+    }
+    // 'a|b': the first of these that is on rct's screen
+    if (choice.includes('|')) {
+      const texts = (await pages.rct.locator('.magid-common-button').allTextContents()).map((t) => t.trim());
+      choice = choice.split('|').find((c) => texts.includes(c)) ?? choice;
       choices[step - 1] = choice;
     }
     for (const page of Object.values(pages)) await page.getByRole('button', { name: choice, exact: true }).first().click();
