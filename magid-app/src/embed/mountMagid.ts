@@ -1,10 +1,11 @@
-import { provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
+import { ErrorHandler, provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
 import '../index.css';
 // the Magid visual language (magid-ui-kit.md): the one global stylesheet; the fonts go to the page (addMagidFonts)
 import '../ui/magid-ui.css';
 import { addMagidFonts } from '../ui/fonts';
 import { App } from '../App';
+import { MagidErrorHandler, StoryErrors } from '../components/StoryErrorBoundary';
 import { createMagidInstance, MagidContext, type MagidHost } from '../store/magidStore';
 import { resolveMountOptions, type MagidMountOptions } from './options';
 
@@ -88,6 +89,9 @@ export function mountMagid(element: HTMLElement, options: MagidMountOptions = {}
     providers: [
       provideZonelessChangeDetection(),
       { provide: MagidContext, useValue: instance },
+      // the application's errors go to the story's error line (components/StoryErrorBoundary.ts)
+      StoryErrors,
+      { provide: ErrorHandler, useFactory: (errors: StoryErrors) => new MagidErrorHandler(errors), deps: [StoryErrors] },
     ],
   }).then((appRef) => {
     if (unmounted) {

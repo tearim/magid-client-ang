@@ -1,6 +1,7 @@
 import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
 import { MagidRoot } from './components/MagidRoot';
 import { MagidKey } from './lib/key';
+import { StoryErrorBoundary } from './components/StoryErrorBoundary';
 import {
   useMagidStore, useMagidStoreApi, useMountOptions, usePrefs, useUrlHistory,
 } from './store/magidStore';
@@ -13,7 +14,7 @@ import styles from './App.module.css';
 // Step 1 of the port: the startup and the story. The header, lobbies, Options, Stats and toasts follow (step 3).
 @Component({
   selector: 'magid-app',
-  imports: [MagidRoot, MagidKey],
+  imports: [MagidRoot, MagidKey, StoryErrorBoundary],
   template: `
     <div [attr.class]="styles.shell">
       @if (blocked(); as blocked) {
@@ -24,7 +25,10 @@ import styles from './App.module.css';
       <main [attr.class]="mainClass()">
         @if (state().elements.length > 0) {
           <!-- each scene afresh (the core's sceneSerial); an update of the scene keeps it -->
-          <div *magidKey="state().sceneSerial" magidRoot [elements]="state().elements" [busy]="state().isLoading"></div>
+          <ng-container *magidKey="state().sceneSerial">
+            <div *magidStoryErrorBoundary="retry; busy: state().isLoading; className: styles.storyStatus"
+                 magidRoot [elements]="state().elements" [busy]="state().isLoading"></div>
+          </ng-container>
         } @else if (!state().opening) {
           <div [attr.class]="styles.storyStatus">{{ statusMsg() || (state().isLoading ? 'Loading…' : '') }}</div>
         }
@@ -41,6 +45,8 @@ export class App {
   private readonly mountOptions = useMountOptions();
   private readonly impliedMenuClass = useImpliedClasses(() => this.state().menuClass);
   protected readonly statusMsg = signal('');
+  // "Show the scene again": the current scene, fetched again
+  protected readonly retry = () => { void this.storeApi.getState().sendCommand(''); };
   private statusTimer: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly blocked = computed(() => {
