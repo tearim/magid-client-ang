@@ -94,5 +94,13 @@ As rct (read its CLAUDE.md); what differs because of Angular:
   one per `responses` element by position). A new scene is a new MagidRoot (`*magidKey="sceneSerial"`, `lib/key.ts`).
 - **Inline styles**: `useMagidStyle` / `[magidStyle]` (`lib/magidStyle.ts`) set the core's `parseMagidCss` object on
   the element as React's `style` prop does.
+- **The error line** (`components/StoryErrorBoundary.ts`): Angular has no error boundaries and its ErrorHandler doesn't
+  say where an error came from. mountMagid provides `MagidErrorHandler`, which hands every error of the application to
+  the scene's boundary (`*magidStoryErrorBoundary`, one per scene) while a scene is shown. Angular starts no new change
+  detection after one that failed, so the boundary swaps the scene for the line by hand, on the next turn.
+- **Tests** run components JIT in TestBed (`test/magidTestInstance.ts`: `withMagid(instance, template, imports, ctx)`);
+  rct's tests of a component that rct renders on its own are placed here as the app places it (a deferred narration in
+  a MagidRoot, an input at its anchor in a menu), and say so. `tsconfig.app.json` leaves the tests out (ngc can't
+  compile the test hosts made at run time); `tsconfig.spec.json` type-checks them with tsc.
 - **mountMagid** (`embed/mountMagid.ts`): rct's host and isolation, then `createApplication` (asynchronous; an early
   `unmount()` ends the application once it is there) and `bootstrap(App, root)`: App's host is the root.

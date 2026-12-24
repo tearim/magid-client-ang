@@ -12,8 +12,10 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
   app, which the rules forbid.
 - **Fix:** the core loads `css-files-browser` and then `css-files-{clientType}` for web clients; then remove the rewrite.
 
-## Not yet ported (steps 2–5 of the task)
+## Not yet ported (steps 3–5 of the task)
 
-- The error line with "Show the scene again" (rct's `StoryErrorBoundary`), story hotkeys notice, the header and reading
-  mode, both lobbies, Options, Server Stats, toasts, shortcuts, the embed build and its example page.
-- rct's component tests (`*.test.tsx`) have no counterparts yet; only the copied framework-free tests run.
+- The header and reading mode, both lobbies, Options, Server Stats, toasts, shortcuts, the embed build and its example
+  page. `src/storyError.test.ts` (rct's, ported) waits for the header: it is committed with step 3.
+- rct's tests of those parts (`App`, `menu`, `startup`, `OptionsModal`, `useDialogFocus`, `mountMagid`).
+- Streamed texts are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
+  server, which isn't running here).
