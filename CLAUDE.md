@@ -62,6 +62,12 @@ npm run lint
 `npm test` starts Vitest through `scripts/vitest.mjs`, from the project's real path (on Windows a terminal may spell the
 drive `c:\`, and Vitest then loads itself twice). Pass arguments with `npm test -- <args>`.
 
+The repository is public (Apache-2.0, `LICENSE`); `package.json` stays `private` (nothing is published to npm).
+`.github/workflows/ci.yml` runs `npm ci`, tests, lint and both builds on Ubuntu with Node 22. The lockfile lists the
+native packages of every platform with their `libc` (glibc/musl); npm 10 drops those fields when it rewrites the
+lockfile, so update it with npm 11 (`npx npm@11 install`) or check that the `libc` lines survive. The README's
+picture is `docs/screenshot.png` (the primer; nothing from a story that isn't ours).
+
 Angular's compiler runs as a Vite plugin (`@analogjs/vite-plugin-angular`, with `@angular/build` underneath), so the
 build is rct's `vite.config.ts`: `?inline` CSS, CSS modules, a library build for the embed. The plugin compiles what
 `tsconfig.app.json` includes; that file must not say `noEmit` (the modules would be served empty). Analog takes the

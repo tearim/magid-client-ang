@@ -1,6 +1,7 @@
 {
   "name": "magid-client-ang",
   "private": true,
+  "license": "Apache-2.0",
   "workspaces": [
     "magid-app"
   ],
