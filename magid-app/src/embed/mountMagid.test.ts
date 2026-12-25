@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act } from '../test/act';
 import { STORAGE_KEYS } from '@magiden/client-core';
+import { getPlatform } from '@angular/core';
 import { mountMagid, type MagidHandle } from './mountMagid';
 
 const SERVER = 'http://stories.test';
@@ -65,6 +66,31 @@ describe('mountMagid', () => {
 
     expect(document.head.querySelectorAll('style[data-magid-fonts]')).toHaveLength(1);
     expect(element.shadowRoot!.querySelector('style[data-magid-fonts]')).toBeNull();
+  });
+
+  // not in rct: Angular's page-wide platform goes with the last Magid, and the next Magid starts one of its own
+  it('keeps Angular’s platform while a Magid is mounted and leaves none after the last unmount', async () => {
+    fakeServer();
+    const other = document.body.appendChild(document.createElement('section'));
+    const first = await mount(other, { storagePrefix: 'magid-other.' });
+    handle = await mount(element, {});
+    await act(() => first.unmount());
+    other.remove();
+
+    expect(getPlatform()).not.toBeNull();
+    expect(element.shadowRoot!.textContent).toContain('You are at the inn.');
+    await act(() => handle!.unmount());
+    handle = undefined;
+    expect(getPlatform()).toBeNull();
+  });
+
+  // not in rct
+  it('plays a story in a Magid mounted after the last one was unmounted', async () => {
+    fakeServer();
+    await act(() => mountMagid(element, { baseUrl: SERVER }).unmount());
+    handle = await mount(element, {});
+
+    expect(element.shadowRoot!.textContent).toContain('You are at the inn.');
   });
 
   it('keeps an embedded instance’s storage under its prefix', async () => {

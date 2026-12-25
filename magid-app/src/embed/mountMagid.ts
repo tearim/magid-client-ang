@@ -1,4 +1,4 @@
-import { ErrorHandler, provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
+import { destroyPlatform, ErrorHandler, getPlatform, provideZonelessChangeDetection, type ApplicationRef } from '@angular/core';
 import { createApplication } from '@angular/platform-browser';
 import '../index.css';
 // the Magid visual language (magid-ui-kit.md): the one global stylesheet; the fonts go to the page (addMagidFonts)
@@ -21,6 +21,15 @@ const PHONE_MAX_WIDTH = 600;
 
 // Numbers the scopes of isolation 'none' ([data-magid-mount="N"]): page-wide, so that they are unique on the page.
 let mountCount = 0;
+
+// Magids mounted on this page and not yet unmounted. Angular keeps one platform per page (its copy of Angular: the
+// embed bundle has its own) under all applications; it goes with the last Magid, so that nothing of Angular stays
+// (in a development build it listens on the window).
+let liveMounts = 0;
+function releasePlatform(): void {
+  // destroyPlatform, not PlatformRef.destroy: only it also takes away the development build's listener on the window
+  if (liveMounts === 0 && getPlatform()) destroyPlatform();
+}
 
 // Mounts a Magid instance into `element`: one Angular application of its own (createApplication), with the instance
 // in its injector, so that nothing is shared with another mount. The full app (main.ts) uses mode 'app' on #root;
@@ -85,6 +94,7 @@ export function mountMagid(element: HTMLElement, options: MagidMountOptions = {}
   // App's host is the root itself, so the DOM is rct's: root > div.shell.
   let app: ApplicationRef | null = null;
   let unmounted = false;
+  liveMounts++;
   const ready = createApplication({
     providers: [
       provideZonelessChangeDetection(),
@@ -96,6 +106,7 @@ export function mountMagid(element: HTMLElement, options: MagidMountOptions = {}
   }).then((appRef) => {
     if (unmounted) {
       appRef.destroy();
+      releasePlatform();
       return;
     }
     app = appRef;
@@ -104,11 +115,14 @@ export function mountMagid(element: HTMLElement, options: MagidMountOptions = {}
 
   return Object.assign({
     unmount() {
+      if (unmounted) return;
       unmounted = true;
+      liveMounts--;
       app?.destroy();
       instance.dispose();
       root.remove();
       cleanups.forEach((cleanup) => cleanup());
+      if (app) releasePlatform();
     },
   }, { ready });
 }
