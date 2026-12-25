@@ -66,7 +66,8 @@ build is rct's `vite.config.ts`: `?inline` CSS, CSS modules, a library build for
 `tsconfig.app.json` includes; that file must not say `noEmit` (the modules would be served empty).
 
 `e2e/` (Playwright, Node scripts, not part of `npm test`): `compare.mjs` plays a story in rct and here side by side and
-prints what differs on screen (`snapshot.mjs`); `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
+prints what differs on screen (`snapshot.mjs`); `chrome.mjs` does the same for the app around the story (lobbies,
+Options, reading mode, welcome page); `focus.mjs` types into an async input while the story updates the scene; `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
 dev server started with a fresh dependency cache (`vite --force`): a stale one serves an old core.
 
 ## Architecture (`magid-app/src/`)
@@ -98,9 +99,20 @@ As rct (read its CLAUDE.md); what differs because of Angular:
   say where an error came from. mountMagid provides `MagidErrorHandler`, which hands every error of the application to
   the scene's boundary (`*magidStoryErrorBoundary`, one per scene) while a scene is shown. Angular starts no new change
   detection after one that failed, so the boundary swaps the scene for the line by hand, on the next turn.
+- **Portals** (`lib/portal.ts`, `*magidPortal="host.root"`): React's createPortal, for the floating menu toggle and its
+  hint; the view's own nodes are moved to the target, without a wrapper.
+- **Views made in an effect are made `untracked`** (`key.ts`, `defer.ts`, `portal.ts`): otherwise every signal the new
+  content reads becomes the effect's, and the content is made anew when it changes (the menu hint, which shows once,
+  never showed).
+- **A listener that returns `false` cancels the event** (Angular calls preventDefault): write `(click)="method($event)"`,
+  not `(click)="a === b && close()"` (that undid every click in the Options' checkboxes).
+- **Whitespace**: JSX drops the whitespace at a line break and Angular keeps one space. Where rct's text touches an icon
+  or a child element (`<svg …/>Options`, `{title}<span>`), the template writes it tight, so the DOM is the same.
 - **Tests** run components JIT in TestBed (`test/magidTestInstance.ts`: `withMagid(instance, template, imports, ctx)`);
   rct's tests of a component that rct renders on its own are placed here as the app places it (a deferred narration in
-  a MagidRoot, an input at its anchor in a menu), and say so. `tsconfig.app.json` leaves the tests out (ngc can't
+  a MagidRoot, an input at its anchor in a menu), and say so. `test/act.ts` stands in for React's `act`: it does the
+  action and lets Angular's scheduler draw; always `await` it. Every rct test file has a counterpart with as many
+  cases; a case of this client's own says "not in rct". `tsconfig.app.json` leaves the tests out (ngc can't
   compile the test hosts made at run time); `tsconfig.spec.json` type-checks them with tsc.
 - **mountMagid** (`embed/mountMagid.ts`): rct's host and isolation, then `createApplication` (asynchronous; an early
   `unmount()` ends the application once it is there) and `bootstrap(App, root)`: App's host is the root.

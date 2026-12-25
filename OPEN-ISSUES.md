@@ -12,10 +12,18 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
   app, which the rules forbid.
 - **Fix:** the core loads `css-files-browser` and then `css-files-{clientType}` for web clients; then remove the rewrite.
 
-## Not yet ported (steps 3–5 of the task)
+## Not yet ported (steps 4–5 of the task)
 
-- The header and reading mode, both lobbies, Options, Server Stats, toasts, shortcuts, the embed build and its example
-  page. `src/storyError.test.ts` (rct's, ported) waits for the header: it is committed with step 3.
-- rct's tests of those parts (`App`, `menu`, `startup`, `OptionsModal`, `useDialogFocus`, `mountMagid`).
+- The embed build (`npm run build:embed`, one JS file and its CSS) and `examples/embed.html`. mountMagid itself and
+  its tests are here.
 - Streamed texts are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
   server, which isn't running here).
+
+## The floating toggle's place among the root's children
+
+- **Where:** `App.ts` (`*magidPortal="host.root"`) beside rct's `createPortal(…, host.root)`.
+- **What:** a client that starts in reading mode has rct's toggle and hint *before* the shell in the root (React
+  inserts the portal while it commits the first tree), and this client's after it; switched to reading mode later,
+  both put them after. Both are `position: fixed`, so nothing on screen differs; `e2e` comparisons of the root at a
+  phone's width show it.
+- **Fix:** none needed; noted so a difference in a snapshot isn't taken for a bug.
