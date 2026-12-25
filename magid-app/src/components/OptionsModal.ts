@@ -34,7 +34,7 @@ const THEME_CHOICES: [ThemePref, string][] = [['system', 'System'], ['light', 'L
             <legend class="mg-field__label">Theme</legend>
             @for (choice of themeChoices; track choice[0]) {
               <label [attr.class]="themePref() === choice[0] ? 'is-checked' : null">
-                <input type="radio" name="mg-theme" [value]="choice[0]" [checked]="themePref() === choice[0]" [attr.checked]="themePref() === choice[0] ? '' : null"
+                <input type="radio" name="mg-theme" [value]="choice[0]" [checked]="themePref() === choice[0]" [attr.checked]="opened.theme === choice[0] ? '' : null"
                        (change)="setThemePref(choice[0])" /> {{ choice[1] }}
               </label>
             }
@@ -70,27 +70,27 @@ const THEME_CHOICES: [ThemePref, string][] = [['system', 'System'], ['light', 'L
             @if (selectedXml()) { <p class="mg-field__hint">Active XML: {{ selectedXml() }}</p> }
 
             <label class="mg-check">
-              <input type="checkbox" [checked]="startupArm()" [attr.checked]="startupArm() ? '' : null" (change)="startupArm.set(checked($event))" />Auto-load XML on startup
+              <input type="checkbox" [checked]="startupArm()" [attr.checked]="opened.startupArm ? '' : null" (change)="startupArm.set(checked($event))" />Auto-load XML on startup
             </label>
           }
           <label class="mg-check">
-            <input type="checkbox" [checked]="ignoreTimelines()" [attr.checked]="ignoreTimelines() ? '' : null" (change)="ignoreTimelines.set(checked($event))" />Ignore narration timelines
+            <input type="checkbox" [checked]="ignoreTimelines()" [attr.checked]="opened.ignoreTimelines ? '' : null" (change)="ignoreTimelines.set(checked($event))" />Ignore narration timelines
           </label>
           <label class="mg-check">
-            <input type="checkbox" [checked]="ignoreTextTL()" [attr.checked]="ignoreTextTL() ? '' : null" (change)="ignoreTextTL.set(checked($event))" />Ignore text timelines (skip typewriter)
+            <input type="checkbox" [checked]="ignoreTextTL()" [attr.checked]="opened.ignoreTextTL ? '' : null" (change)="ignoreTextTL.set(checked($event))" />Ignore text timelines (skip typewriter)
           </label>
           <label class="mg-check">
-            <input type="checkbox" [checked]="ignoreMaximize()" [attr.checked]="ignoreMaximize() ? '' : null" (change)="ignoreMaximize.set(checked($event))" />Ignore maximization requests
+            <input type="checkbox" [checked]="ignoreMaximize()" [attr.checked]="opened.ignoreMaximize ? '' : null" (change)="ignoreMaximize.set(checked($event))" />Ignore maximization requests
           </label>
           <label class="mg-check">
-            <input type="checkbox" [checked]="shortcuts()" [attr.checked]="shortcuts() ? '' : null" (change)="shortcuts.set(checked($event))" />Keyboard shortcuts (M: menu, O: Options)
+            <input type="checkbox" [checked]="shortcuts()" [attr.checked]="opened.shortcuts ? '' : null" (change)="shortcuts.set(checked($event))" />Keyboard shortcuts (M: menu, O: Options)
           </label>
           <label class="mg-check">
-            <input type="checkbox" [checked]="storyHotkeys()" [attr.checked]="storyHotkeys() ? '' : null" [disabled]="!shortcuts()"
+            <input type="checkbox" [checked]="storyHotkeys()" [attr.checked]="opened.storyHotkeys ? '' : null" [disabled]="!shortcuts()"
                    (change)="storyHotkeys.set(checked($event))" />Story hotkeys: keys a story gives its choices
           </label>
           <label class="mg-check">
-            <input type="checkbox" [checked]="debugAlwaysAllowConnectivity()" [attr.checked]="debugAlwaysAllowConnectivity() ? '' : null"
+            <input type="checkbox" [checked]="debugAlwaysAllowConnectivity()" [attr.checked]="opened.debugAlwaysAllowConnectivity ? '' : null"
                    (change)="debugAlwaysAllowConnectivity.set(checked($event))" />Debug mode: Always allow connectivity
           </label>
 
@@ -163,6 +163,12 @@ export class OptionsModal {
     const raw = parseFloat(this.prefs.get(PREF_KEYS.MUSIC_VOLUME, ''));
     return isNaN(raw) ? 0.8 : raw;
   })());
+  // The checked attributes keep what the dialog opened with (React writes them once, then only the property).
+  protected readonly opened = {
+    startupArm: this.startupArm(), ignoreTimelines: this.ignoreTimelines(), ignoreTextTL: this.ignoreTextTL(),
+    ignoreMaximize: this.ignoreMaximize(), shortcuts: this.shortcuts(), storyHotkeys: this.storyHotkeys(),
+    debugAlwaysAllowConnectivity: this.debugAlwaysAllowConnectivity(), theme: this.themePref(),
+  };
   protected readonly refreshingXmls = signal(false);
   protected readonly armingXml = signal(false);
   protected readonly urlHistoryList = useUrlHistory().get();

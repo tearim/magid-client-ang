@@ -35,13 +35,20 @@ export const INPUT_TYPES = ['text', 'number', 'text-area', 'checkbox'];
                   [magidStyle]="style()" (input)="handleChange($any($event.target).value)"></textarea>
       }
       @case ('checkbox') {
-        <input [id]="id" [attr.name]="fieldName()" type="checkbox" [checked]="value() === 'true'" [attr.class]="className()"
+        <input [id]="id" [attr.name]="fieldName()" type="checkbox" [checked]="value() === 'true'" [attr.checked]="initialChecked()" [attr.class]="className()"
                [magidStyle]="style()" (change)="handleChange($any($event.target).checked ? 'true' : 'false')" />
       }
     }
   `,
 })
 export class InputElement {
+  // React writes the `checked` attribute once, from the first value, and then only sets the property; so does this one
+  // (a story's CSS may select input[checked]).
+  private firstChecked: boolean | undefined;
+  protected readonly initialChecked = computed(() => {
+    this.firstChecked ??= this.value() === 'true';
+    return this.firstChecked ? '' : null;
+  });
   readonly data = input.required<DetachedElementResponse>();
   protected readonly id = useId();
   private readonly storeApi = useMagidStoreApi();
