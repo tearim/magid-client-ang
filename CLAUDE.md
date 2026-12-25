@@ -73,7 +73,10 @@ prints what differs on screen (`snapshot.mjs`); `chrome.mjs` does the same for t
 Options, reading mode, welcome page); `focus.mjs` types into an async input while the story updates the scene; `embed.mjs` mounts two Magids with
 different stories on a page with aggressive CSS (in both clients; `ISOLATION=none`, `BUILT=` for the embed bundle) and
 checks that neither touches the page or the other and that `unmount()` leaves no listener, timer, animation frame,
-stream connection or style (the fonts' style stays on purpose, as in rct); `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
+stream connection or style (the fonts' style stays on purpose, as in rct); `screens.mjs` takes screenshots of both
+(light and dark at 390, 820, 1440 and 3440 px: lobby, primer, Options) and counts the pixels that differ; `a11y.mjs`
+runs axe-core on both (lobby, welcome page, primer, Options, Stats; light and dark) and walks the primer with the
+keyboard only; `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
 dev server started with a fresh dependency cache (`vite --force`): a stale one serves an old core.
 
 ## Architecture (`magid-app/src/`)

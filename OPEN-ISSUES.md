@@ -12,12 +12,28 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
   app, which the rules forbid.
 - **Fix:** the core loads `css-files-browser` and then `css-files-{clientType}` for web clients; then remove the rewrite.
 
-## Not yet checked (step 5 of the task)
+## Not checked in a browser
 
-- Parity over the four stories end to end, screenshots beside rct, the keyboard and automatic accessibility check, a
-  sub-folder of a web server with `magid package`'s `config.json`, documents and the report.
-- Streamed texts are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
-  server, which isn't running here).
+- **Streamed texts** are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
+  server, which wasn't running). **Fix:** run `e2e/compare.mjs` on `ollama-test` with an Ollama server.
+
+## Accessibility problems shared with rct (axe-core, `e2e/a11y.mjs`)
+
+The same in both clients, so they belong to the shared design (magid-ui-kit) and to rct as much as here; change them
+in both, or they stop being the same.
+- **Server Stats:** the "OK" card values (`.cardValue.ok` in `ServerStatsDashboard.module.css`, `--mg-status-online` `#22c55e` on the light paper) have a
+  contrast of 2.2:1; the last column of the sessions table has an empty `<th>` (the buttons' column). **Fix:** a darker
+  green in light mode; a visually hidden header text ("Actions").
+- **Dark theme:** the story count in the lobby (`.storyCount`, Crimson `#c80024` on `#090a0a`) has 3.3:1. **Fix:** a
+  lighter Crimson tone for text in dark mode.
+- **The primer** has no `<h1>`: that is the story's (its title is no heading); nothing for the client to do.
+
+## Options footer: "80%" drawn one pixel off
+
+- **Where:** `components/OptionsModal.ts` (the volume's value) beside rct's `{Math.round(volume * 100)}%`.
+- **What:** React writes the number and the `%` as separate text nodes, this client as one; text shaping differs by a
+  few pixels (`e2e/screens.mjs`: ~1,600 px in Options, together with the footer's own text). Not visible to a reader.
+- **Fix:** none needed; noted so the pixel count isn't taken for a bug.
 
 ## The floating toggle's place among the root's children
 
