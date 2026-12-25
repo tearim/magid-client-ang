@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 import angular from '@analogjs/vite-plugin-angular'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -32,7 +32,32 @@ const versions = {
 export default defineConfig(({ mode }) => ({
   // relative asset URLs: the app works from a sub-folder of a web server
   base: './',
-  plugins: [angular({ tsconfig: mode === 'test' ? 'tsconfig.spec.json' : 'tsconfig.app.json' })],
+  plugins: [
+    angular({ tsconfig: mode === 'test' ? 'tsconfig.spec.json' : 'tsconfig.app.json' }),
+    // Analog takes every library build for an Angular library and writes declarations (.d.ts) beside it when the
+    // build closes; the embed is a script, not a library: they are removed after it.
+    {
+      name: 'magid-embed-no-declarations',
+      apply: 'build',
+      closeBundle: {
+        order: 'post',
+        sequential: true,
+        handler() {
+          if (mode !== 'embed') return
+          const out = join(here, 'dist-embed')
+          const prune = (dir: string): boolean => {
+            for (const entry of readdirSync(dir, { withFileTypes: true })) {
+              const path = join(dir, entry.name)
+              if (entry.isDirectory()) { if (prune(path)) rmdirSync(path) }
+              else if (/\.d\.ts(\.map)?$/.test(entry.name)) rmSync(path)
+            }
+            return dir !== out && readdirSync(dir).length === 0
+          }
+          if (existsSync(out)) prune(out)
+        },
+      },
+    },
+  ],
   define: versions,
   resolve: { mainFields: ['module'] },
   ...(mode === 'embed' && {
