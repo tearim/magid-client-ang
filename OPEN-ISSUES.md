@@ -12,10 +12,10 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
   app, which the rules forbid.
 - **Fix:** the core loads `css-files-browser` and then `css-files-{clientType}` for web clients; then remove the rewrite.
 
-## Not yet ported (steps 4–5 of the task)
+## Not yet checked (step 5 of the task)
 
-- The embed build (`npm run build:embed`, one JS file and its CSS) and `examples/embed.html`. mountMagid itself and
-  its tests are here.
+- Parity over the four stories end to end, screenshots beside rct, the keyboard and automatic accessibility check, a
+  sub-folder of a web server with `magid package`'s `config.json`, documents and the report.
 - Streamed texts are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
   server, which isn't running here).
 

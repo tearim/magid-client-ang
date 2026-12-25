@@ -42,7 +42,8 @@ them here:
 `lib/hotkeys.ts`, `ui/theme.ts`, `ui/fonts.ts` (Vite `?inline` imports: needs Vite, not React), `ui/serverTints.ts`,
 `config/runtimeConfig.ts`, `config/pageLink.ts`, `config/clientConfig.ts`, `prefs/prefHelper.ts`, `lib/cssUtils.ts`,
 `embed/options.ts`, `embed/index.ts`, `startApp.ts`, `ui/magid-ui.css`, `index.css`, `app-page.css`, `App.css`, the CSS
-modules (`App.module.css`, `components/*.module.css`), `assets/icons/*`, `public/*`.
+modules (`App.module.css`, `components/*.module.css`), `assets/icons/*`, `public/*`, `examples/embed.html` (the host
+page with aggressive CSS; `?built` loads `../dist-embed/magid-embed.js`).
 
 ## Commands
 
@@ -54,7 +55,7 @@ npm run dev          # http://localhost:5173 (use --port to run beside rct)
 npm run build        # typecheck + vite build → magid-app/dist/
 npm run build:embed  # typecheck + vite build --mode embed → magid-app/dist-embed/
 npm test             # vitest + jsdom + Angular TestBed, through scripts/vitest.mjs
-npm run typecheck    # ngc (templates included) + tsc for vite.config.ts
+npm run typecheck    # ngc (templates included) + tsc for the tests and vite.config.ts
 npm run lint
 ```
 
@@ -63,11 +64,16 @@ drive `c:\`, and Vitest then loads itself twice). Pass arguments with `npm test 
 
 Angular's compiler runs as a Vite plugin (`@analogjs/vite-plugin-angular`, with `@angular/build` underneath), so the
 build is rct's `vite.config.ts`: `?inline` CSS, CSS modules, a library build for the embed. The plugin compiles what
-`tsconfig.app.json` includes; that file must not say `noEmit` (the modules would be served empty).
+`tsconfig.app.json` includes; that file must not say `noEmit` (the modules would be served empty). Analog takes the
+embed's library build for an Angular library and writes `.d.ts` files beside it; `vite.config.ts` removes them after
+the build, so `dist-embed/` holds what rct's does.
 
 `e2e/` (Playwright, Node scripts, not part of `npm test`): `compare.mjs` plays a story in rct and here side by side and
 prints what differs on screen (`snapshot.mjs`); `chrome.mjs` does the same for the app around the story (lobbies,
-Options, reading mode, welcome page); `focus.mjs` types into an async input while the story updates the scene; `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
+Options, reading mode, welcome page); `focus.mjs` types into an async input while the story updates the scene; `embed.mjs` mounts two Magids with
+different stories on a page with aggressive CSS (in both clients; `ISOLATION=none`, `BUILT=` for the embed bundle) and
+checks that neither touches the page or the other and that `unmount()` leaves no listener, timer, animation frame,
+stream connection or style (the fonts' style stays on purpose, as in rct); `probe.mjs` and `dump.mjs` look at one client. Compare against an rct
 dev server started with a fresh dependency cache (`vite --force`): a stale one serves an old core.
 
 ## Architecture (`magid-app/src/`)
@@ -115,4 +121,7 @@ As rct (read its CLAUDE.md); what differs because of Angular:
   cases; a case of this client's own says "not in rct". `tsconfig.app.json` leaves the tests out (ngc can't
   compile the test hosts made at run time); `tsconfig.spec.json` type-checks them with tsc.
 - **mountMagid** (`embed/mountMagid.ts`): rct's host and isolation, then `createApplication` (asynchronous; an early
-  `unmount()` ends the application once it is there) and `bootstrap(App, root)`: App's host is the root.
+  `unmount()` ends the application once it is there) and `bootstrap(App, root)`: App's host is the root. Angular keeps
+  one platform per page under all applications; the last `unmount()` ends it with `destroyPlatform()` (not
+  `PlatformRef.destroy()`, which leaves the development build's listener on the window). The count of live mounts is
+  the one thing two Magids share, besides rct's `mountCount` and the fonts.
