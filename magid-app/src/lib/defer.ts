@@ -1,4 +1,4 @@
-import { Directive, effect, inject, input, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Directive, effect, inject, input, TemplateRef, untracked, ViewContainerRef } from '@angular/core';
 
 // `*magidDefer="ms"`: shows its content once `ms` have passed (at once for 0); another wait (or `key`) waits again.
 // What rct's components do with `if (!visible) return null`, without an element of its own: a deferred narration or
@@ -15,9 +15,10 @@ export class MagidDefer {
     effect((onCleanup) => {
       const ms = this.magidDefer();
       this.magidDeferKey();
-      this.container.clear();
+      // untracked: only the wait and its key make the content anew, never a signal the content reads
+      untracked(() => this.container.clear());
       if (!(ms > 0)) {
-        this.container.createEmbeddedView(this.template);
+        untracked(() => this.container.createEmbeddedView(this.template));
         return;
       }
       const t = setTimeout(() => this.container.createEmbeddedView(this.template), ms);
