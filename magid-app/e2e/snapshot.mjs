@@ -1,7 +1,8 @@
 // The story on screen as plain data, for comparing two clients (rct and this one): tags, classes, attributes and text
 // of everything under `main`, in order. Left out, because they are each client's own and not the story's: comments,
 // Angular's selector attributes (magid…="") and ng-version, React/Vite CSS-module classes (_name_hash), generated ids
-// and the `for` that names them, the session's file-request-token, the order of style declarations, whitespace-only text, and the split of a text into adjacent text nodes.
+// and the attributes that name them (`for`, `aria-controls`), CR/LF in attribute values (the sources' line ends), whitespace at
+// the edges of an element's text (a template's layout; the screenshots show what it changes), the session's file-request-token, the order of style declarations, whitespace-only text, and the split of a text into adjacent text nodes.
 export async function snapshot(page, selector = 'main') {
   return page.evaluate((sel) => {
     const root = document.querySelector(sel) ?? document.querySelector('.magid-app-root')?.shadowRoot?.querySelector(sel);
@@ -18,7 +19,7 @@ export async function snapshot(page, selector = 'main') {
         const attrs = {};
         for (const a of child.attributes) {
           if (a.name === 'ng-version' || (a.name.startsWith('magid') && a.value === '')) continue;
-          if (a.name === 'id' || a.name === 'for') continue;
+          if (a.name === 'id' || a.name === 'for' || a.name === 'aria-controls') continue;
           if (a.name === 'class') {
             const classes = a.value.split(/\s+/).filter((c) => c && !isModuleClass(c));
             if (classes.length) attrs.class = classes.join(' ');
@@ -27,13 +28,15 @@ export async function snapshot(page, selector = 'main') {
           // the order of style declarations means nothing
           if (a.name === 'style') { attrs.style = a.value.split(';').map((d) => d.trim()).filter(Boolean).sort().join('; '); continue; }
           // each session has its own token
-          attrs[a.name] = a.value.replace(/file-request-token=[0-9a-f-]+/g, 'file-request-token=…');
+          attrs[a.name] = a.value.replace(/\r\n/g, '\n').replace(/file-request-token=[0-9a-f-]+/g, 'file-request-token=…');
         }
         if (child.localName === 'input' || child.localName === 'textarea') attrs['(value)'] = child.type === 'checkbox' ? String(child.checked) : child.value;
         out.push({ tag: child.localName, attrs, children: walk(child) });
       }
       flush();
-      return out;
+      if (typeof out[0] === 'string') out[0] = out[0].trimStart();
+      if (typeof out[out.length - 1] === 'string') out[out.length - 1] = out[out.length - 1].trimEnd();
+      return out.filter((item) => item !== '');
     };
     return walk(root);
   }, selector);
