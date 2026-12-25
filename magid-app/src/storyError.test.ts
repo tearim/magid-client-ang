@@ -31,8 +31,11 @@ function fakeServer() {
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-// Angular's application starts asynchronously and draws on its scheduler's turn: a little time for both.
-const settle = () => wait(50);
+// Angular's application starts asynchronously and draws on its scheduler's turn: wait until the screen shows the
+// scene or its error line (with other test files running beside it, that may take a while).
+async function until(shown: () => unknown, ms = 3000) {
+  for (const end = Date.now() + ms; !shown() && Date.now() < end;) await wait(10);
+}
 
 describe('an exception in the story', () => {
   let element: HTMLElement;
@@ -44,7 +47,7 @@ describe('an exception in the story', () => {
   const mount = async (options: MagidMountOptions) => {
     handle = mountMagid(element, { baseUrl: SERVER, ...options });
     await (handle as MagidHandle & { ready: Promise<void> }).ready;
-    await settle();
+    await until(() => element.querySelector('.magid-story-error'));  // each scene here breaks first
   };
 
   beforeEach(() => {
@@ -83,7 +86,7 @@ describe('an exception in the story', () => {
     scenes.next = 'You are at the inn.';
     const asked = scenes.asked;
     button('Show the scene again')!.click();
-    await settle();
+    await until(() => element.textContent?.includes('You are at the inn.'));
 
     expect(scenes.asked).toBe(asked + 1);
     expect(element.querySelector('.magid-story-error')).toBeNull();
