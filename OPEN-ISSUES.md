@@ -19,14 +19,11 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
 
 ## Accessibility problems shared with rct (axe-core, `e2e/a11y.mjs`)
 
-The same in both clients, so they belong to the shared design (magid-ui-kit) and to rct as much as here; change them
-in both, or they stop being the same.
-- **Server Stats:** the "OK" card values (`.cardValue.ok` in `ServerStatsDashboard.module.css`, `--mg-status-online` `#22c55e` on the light paper) have a
-  contrast of 2.2:1; the last column of the sessions table has an empty `<th>` (the buttons' column). **Fix:** a darker
-  green in light mode; a visually hidden header text ("Actions").
-- **Dark theme:** the story count in the lobby (`.storyCount`, Crimson `#c80024` on `#090a0a`) has 3.3:1. **Fix:** a
-  lighter Crimson tone for text in dark mode.
+The same in rct and magid-client-js: change them in all three, or they stop being the same.
+- **Server Stats:** the last column of the sessions table has an empty `<th>` (the buttons' column), so a screen
+  reader announces it without a name. **Fix:** a visually hidden header text ("Actions").
 - **The primer** has no `<h1>`: that is the story's (its title is no heading); nothing for the client to do.
+- (Contrast of the Stats card values and of the lobby's story count: fixed 2026-12-25 with the kit's text tokens.)
 
 ## Options footer: "80%" drawn one pixel off
 

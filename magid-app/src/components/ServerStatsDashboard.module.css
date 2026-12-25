@@ -193,11 +193,12 @@
 .high { color: var(--high); background-color: var(--high); }
 .crit { color: var(--crit); background-color: var(--crit); }
 
-/* For text nodes we override background */
-.cardValue.ok   { color: var(--ok);   background: none; }
-.cardValue.warn { color: var(--warn); background: none; }
-.cardValue.high { color: var(--high); background: none; }
-.cardValue.crit { color: var(--crit); background: none; }
+/* Values as text: the status colours are for dots and bars (magid-ui-kit.md §1.2); text takes the functional
+   colours of its theme (§1.3), which pass AA in both themes */
+.cardValue.ok   { color: var(--mg-confirm); background: none; }
+.cardValue.warn { color: var(--mg-warning); background: none; }
+.cardValue.high { color: var(--mg-warning); background: none; }
+.cardValue.crit { color: var(--mg-danger);  background: none; }
 
 /* capFill uses background-color only */
 .capFill.ok   { color: unset; }

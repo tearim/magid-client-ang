@@ -52,7 +52,7 @@
   font-family: var(--mg-font-serif);
   font-size: var(--mg-fs-md);
   letter-spacing: 0;
-  color: var(--mg-crimson);
+  color: var(--mg-crimson-text);
 }
 
 .stories {
