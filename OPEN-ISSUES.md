@@ -17,13 +17,11 @@ Problems in this client: where, why it matters, suggested fix. Remove an entry o
 - **Streamed texts** are checked by tests only: no story with streams could be played (`ollama-test` needs an Ollama
   server, which wasn't running). **Fix:** run `e2e/compare.mjs` on `ollama-test` with an Ollama server.
 
-## Accessibility problems shared with rct (axe-core, `e2e/a11y.mjs`)
+## Accessibility (axe-core, `e2e/a11y.mjs`)
 
-The same in rct and magid-client-js: change them in all three, or they stop being the same.
-- **Server Stats:** the last column of the sessions table has an empty `<th>` (the buttons' column), so a screen
-  reader announces it without a name. **Fix:** a visually hidden header text ("Actions").
 - **The primer** has no `<h1>`: that is the story's (its title is no heading); nothing for the client to do.
-- (Contrast of the Stats card values and of the lobby's story count: fixed 2026-12-25 with the kit's text tokens.)
+- (Fixed 2026-12-25 in all three web clients: the contrast of the Stats card values and of the lobby's story count,
+  and the empty header cell of the sessions table, now a hidden "Actions".)
 
 ## Options footer: "80%" drawn one pixel off
 

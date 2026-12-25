@@ -234,7 +234,7 @@ export class SessionRow {
                       <th>File reqs</th>
                       <th>Last active</th>
                       @for (k of extraSessionKeys(); track k) { <th>{{ k }}</th> }
-                      <th></th>
+                      <th><span [attr.class]="styles.visuallyHidden">Actions</span></th>
                     </tr>
                   </thead>
                   <tbody>
